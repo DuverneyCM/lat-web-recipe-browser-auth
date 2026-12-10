@@ -1,12 +1,23 @@
 import { useFormWithValidation } from "../hooks/useFormWithValidation";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { registerUser  } from "../utils/api";
 
 export default function RegisterPage() {
   const { values, errors, isValid, handleChange } = useFormWithValidation();
+  const [submitError, setSubmitError] = useState("");
+  const navigate = useNavigate();
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!isValid) return;
-    // La lógica de registro se añadirá más adelante.
+    try {
+      const data = await registerUser (values.email, values.password);
+      console.log(data);
+      navigate("/login");
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Algo salió mal");
+    }
   }
 
   return (
@@ -46,6 +57,7 @@ export default function RegisterPage() {
       <button className="form__submit-btn" type="submit" disabled={!isValid}>
         Registrarse
       </button>
+      {submitError && <p className="form__error">{submitError}</p>}
     </form>
   );
 }
