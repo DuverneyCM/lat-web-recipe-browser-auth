@@ -38,14 +38,26 @@
 
 .header__text {
   padding: 4px 8px;
+  color: var(--color-orange);
 }
 
 .header__logout-btn {
-  border: none;
-  background-color: transparent;
-  padding: 4px 8px;
+  border: 1px solid var(--color-orange);
+  border-radius: 6px;
+  background-color: var(--color-orange);
+  color: #fff;
+  font: inherit;
+  line-height: inherit;
+  padding: 6px 12px;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .header__logout-btn:hover {
-  opacity: 50%;
+  background-color: #b94718;
+  border-color: #b94718;
+}
+
+.header__logout-btn:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
 }

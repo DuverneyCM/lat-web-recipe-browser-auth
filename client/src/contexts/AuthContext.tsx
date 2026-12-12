@@ -1,9 +1,11 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import type { CurrentUser } from "../types";
+import { getCurrentUser } from "../utils/api";
 
 type AuthContextValue = {
   currentUser: CurrentUser | null;
   isAuthenticated: boolean;
+  isLoading: boolean;
   login: (token: string, user: CurrentUser) => void;
   logout: () => void;
 };
@@ -11,6 +13,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue>({
   currentUser: null,
   isAuthenticated: false,
+  isLoading: false,
   login: () => {},
   logout: () => {},
 });
@@ -18,6 +21,8 @@ const AuthContext = createContext<AuthContextValue>({
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
 
   function login(token:string, user:CurrentUser) {
     localStorage.setItem("auth-token", token);
@@ -29,10 +34,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setCurrentUser(null);
     setIsAuthenticated(false);
   }
+
+  useEffect(() => {
+    const token = localStorage.getItem("auth-token");
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
+    getCurrentUser(token)
+      .then((user) => {
+        setIsAuthenticated(true);
+        setCurrentUser(user)
+      })
+      .catch(() => {
+        localStorage.removeItem("auth-token");
+      })
+      .finally(() => {
+        setIsLoading(false);
+    });
+  }, []);
   
   return (
     <AuthContext.Provider
-      value={{ currentUser, isAuthenticated, login, logout }}
+      value={{ currentUser, isAuthenticated, isLoading, login, logout }}
     >
       {children}
     </AuthContext.Provider>
